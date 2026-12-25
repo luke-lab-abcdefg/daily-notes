@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>하루진료소 — 나를 위한 처방전</title>
+<meta name="theme-color" content="#eef5f3">
+<style>
+:root{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--ink:#183d39;--muted:#6a807b;--accent:#22796f;--accent-light:#e1f0ed;--line:#dce7e3;--paper:#fbfdfc;--surface:#fff;--bg1:#edf5ee;--bg2:#d8ebe7;--orb:#fff7d1;--header:rgba(255,255,255,.94);--shadow:0 12px 34px rgba(29,70,61,.075);--stamp:#b34e4b;--hero-text:#17453f;--hero-muted:#5a786f;--hero-card:rgba(255,255,255,.55);--hero-border:rgba(255,255,255,.7)}
+*{box-sizing:border-box}
+html{min-height:100%;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--ink);background:linear-gradient(140deg,var(--bg1),var(--bg2));transition:background 1s ease;color-scheme:light}
+body[data-phase="morning"]{--bg1:#fff5e4;--bg2:#dcece5;--orb:#fff1bb;--hero-card:rgba(255,255,255,.59);--hero-border:rgba(255,255,255,.78)}
+body[data-phase="day"]{--bg1:#e9f6ef;--bg2:#d9eaf0;--orb:#f8ffe1}
+body[data-phase="evening"]{--bg1:#fae5d8;--bg2:#e7dce5;--orb:#ffcf98;--hero-card:rgba(255,255,255,.58);--hero-border:rgba(255,255,255,.75)}
+body[data-phase="night"]{--ink:#e0efeb;--muted:#a9bfbb;--accent:#8ed2c0;--accent-light:#2d544f;--line:#3d5657;--paper:#253a40;--surface:#293f43;--bg1:#172b3a;--bg2:#253b48;--orb:#d8e3f2;--header:rgba(29,47,56,.96);--shadow:0 12px 34px rgba(0,0,0,.12);--stamp:#de9187;--hero-text:#eaf7f3;--hero-muted:#c4d7d4;--hero-card:rgba(255,255,255,.065);--hero-border:rgba(255,255,255,.13);color-scheme:dark}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button{touch-action:manipulation}
+.topbar{position:sticky;top:0;z-index:30;background:var(--header);border-bottom:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.topbar-inner{max-width:1260px;min-height:78px;margin:auto;display:flex;align-items:center;padding:12px 24px;gap:16px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--surface);position:relative;flex-shrink:0;box-shadow:0 4px 12px #1b736326}
+.brand-mark:before,.brand-mark:after{content:"";position:absolute;background:currentColor;border-radius:1px;left:50%;top:50%;transform:translate(-50%,-50%)}
+.brand-mark:before{width:19px;height:6px}.brand-mark:after{width:6px;height:19px}
+.brand strong{display:block;font-size:19px;letter-spacing:-.8px;white-space:nowrap}
+.brand small{display:block;font-size:10px;letter-spacing:1.6px;color:var(--muted);margin-top:1px;white-space:nowrap}
+.clock{text-align:right;flex-shrink:0;line-height:1.15}
+.clock-time{font-size:27px;font-variant-numeric:tabular-nums;font-weight:730;letter-spacing:-1px}
+.clock-date{font-size:12px;color:var(--muted);margin-top:5px;white-space:nowrap}
+.shell{max-width:1260px;padding:30px 24px 50px;margin:0 auto}
+.hero{min-height:196px;position:relative;overflow:hidden;border-radius:27px;border:1px solid var(--hero-border);background:var(--hero-card);padding:36px 38px;display:flex;align-items:center;margin-bottom:30px;box-shadow:var(--shadow);isolation:isolate}
+.hero:before{content:"";position:absolute;width:235px;height:235px;border-radius:50%;right:55px;top:-28px;background:var(--orb);opacity:.75;box-shadow:0 0 95px 35px var(--orb);z-index:-1;transition:background 1s}
+.hero:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent,transparent 64px,rgba(255,255,255,.16) 65px,transparent 66px);mask-image:linear-gradient(90deg,transparent 45%,black);z-index:-1;pointer-events:none}
+body[data-phase="night"] .hero:before{width:112px;height:112px;right:77px;top:38px;opacity:.86;box-shadow:0 0 40px 10px #cfe1f82e}
+.time-tag{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-weight:650;font-size:13px;letter-spacing:.2px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-light)}
+.hero h1{font-size:clamp(27px,4.2vw,43px);line-height:1.23;margin:13px 0 9px;letter-spacing:-1.8px;font-weight:800;color:var(--hero-text)}
+.hero p{font-size:15px;margin:0;color:var(--hero-muted);line-height:1.6;max-width:440px;word-break:keep-all}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px, .54fr);gap:24px;align-items:start}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:0 0 16px}
+.section-head h2{font-size:23px;letter-spacing:-.65px;margin:0;font-weight:760}
+.section-head small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.add-btn,.icon-btn,.nav-btn,.secondary-btn,.primary-btn,.danger-btn{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:650}
+.add-btn{padding:9px 12px;font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.add-btn b{font-size:19px;line-height:1;color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.rx-card{min-width:0;display:flex;flex-direction:column;position:relative;border:1px solid var(--line);background:var(--surface);border-radius:19px;box-shadow:var(--shadow);overflow:hidden}
+.rx-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--card-color,#529b8d)}
+.card-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:19px 18px 0}
+.rx-label{font-family:Georgia,serif;font-weight:700;color:var(--muted);font-size:17px;line-height:1;opacity:.8;letter-spacing:-.6px}
+.actions{display:flex;gap:5px}
+.icon-btn{font-size:11px;padding:6px 9px;color:var(--muted);border-color:var(--line);font-weight:550}
+.icon-btn:hover,.add-btn:hover,.nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+.icon-btn.delete:hover{border-color:var(--stamp);color:var(--stamp)}
+.card-content{padding:14px 19px 0;flex:1;min-width:0}
+.card-symbol{color:var(--card-color,#529b8d);background:var(--card-tint,#eaf5f0);display:flex;width:46px;height:46px;align-items:center;justify-content:center;border-radius:13px;font-size:26px;font-weight:700;margin-bottom:15px;line-height:1}
+body[data-phase="night"] .card-symbol{background:color-mix(in srgb,var(--card-color) 16%,var(--surface));color:color-mix(in srgb,var(--card-color) 75%,white)}
+.rx-card h3{font-size:19px;font-weight:760;line-height:1.3;letter-spacing:-.5px;margin:0 0 7px;overflow-wrap:anywhere}
+.rx-card p{color:var(--muted);font-size:13px;line-height:1.65;margin:0 0 22px;overflow-wrap:anywhere;white-space:pre-wrap}
+.card-footer{padding:0 19px 17px}
+.open-card{width:100%;border:1px solid var(--line);background:transparent;padding:11px 12px;border-radius:11px;color:var(--accent);font-size:12px;font-weight:750;display:flex;justify-content:space-between;align-items:center;text-align:left}
+.open-card:hover{background:var(--accent-light);border-color:var(--accent)}
+.empty{grid-column:1/-1;background:var(--surface);border:1px dashed var(--line);border-radius:17px;padding:28px;text-align:center;color:var(--muted);font-size:14px}
+.calendar-panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:21px;box-shadow:var(--shadow)}
+.calendar-header{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.calendar-header h2{font-size:20px;letter-spacing:-.5px;margin:0}
+.calendar-header p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.today-badge{flex-shrink:0;padding:8px 9px;border-radius:8px;background:var(--accent-light);color:var(--accent);font-size:11px;font-weight:700;white-space:nowrap}
+.cal-nav{display:flex;justify-content:space-between;align-items:center;margin:19px 0 13px;gap:8px}
+.cal-nav strong{font-size:16px;letter-spacing:-.4px;white-space:nowrap}
+.nav-btn{width:32px;height:32px;display:grid;place-items:center;font-size:20px;line-height:1;padding:0}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.weekday{font-size:11px;font-weight:650;color:var(--muted);text-align:center;padding:7px 0}
+.weekday:first-child{color:var(--stamp)}
+.day{aspect-ratio:1/1.12;border-radius:7px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;padding:5px 1px 2px;font-size:11px;font-variant-numeric:tabular-nums;border:1px solid transparent;isolation:isolate}
+.day.other{opacity:.29}
+.day.current{border-color:var(--accent);background:var(--accent-light);font-weight:800;color:var(--accent)}
+.day.attended .day-number{font-weight:700}
+.stamp{width:80%;max-width:36px;aspect-ratio:1;position:absolute;bottom:2px;border:1.5px solid var(--stamp);border-radius:50%;transform:rotate(-13deg);display:flex;align-items:center;justify-content:center;color:var(--stamp);font-size:clamp(7px,1.35vw,10px);font-weight:850;letter-spacing:-.65px;line-height:1;opacity:.9;box-shadow:inset 0 0 0 1px var(--surface),0 0 0 .2px var(--stamp)}
+.day-number{position:relative;z-index:1}
+.cal-summary{margin-top:17px;border-top:1px solid var(--line);padding-top:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cal-summary-text{color:var(--muted);font-size:12px;line-height:1.5}
+.cal-summary strong{color:var(--accent);font-size:24px;line-height:1.2;letter-spacing:-.6px}
+.cal-summary strong small{font-size:12px;margin-left:2px}
+.today-link{font:inherit;color:var(--accent);background:none;border:0;padding:4px 0;text-decoration:underline;text-underline-offset:3px;font-size:12px;font-weight:650}
+.storage-note{font-size:11px;color:var(--muted);margin:17px 2px 0;line-height:1.6}
+.notice{margin:18px 0 0;padding:10px 12px;border-radius:10px;background:var(--paper);color:var(--muted);font-size:12px;line-height:1.5;border:1px solid var(--line)}
+.notice[hidden]{display:none}
+footer{text-align:center;font-size:11px;color:var(--muted);margin-top:33px}
+dialog{border:1px solid var(--line);padding:0;border-radius:22px;background:var(--surface);color:var(--ink);width:min(440px,calc(100% - 30px));box-shadow:0 24px 100px #0003}
+dialog::backdrop{background:rgba(12,29,32,.48);backdrop-filter:blur(4px)}
+.modal{padding:24px}
+.modal h2{margin:0 0 10px;font-size:22px;letter-spacing:-.7px}
+.modal p{font-size:14px;color:var(--muted);line-height:1.65;margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.field{display:block;font-size:13px;font-weight:700;margin:13px 0}
+.field input,.field textarea,.field select{display:block;width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:14px;margin-top:6px}
+.field textarea{resize:vertical;min-height:82px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:21px}
+.secondary-btn,.primary-btn,.danger-btn{padding:10px 15px;font-size:13px}
+.primary-btn{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.danger-btn{background:var(--stamp);border-color:var(--stamp);color:var(--surface)}
+@media(min-width:1150px){.cards{gap:18px}.rx-card{min-height:238px}.calendar-panel{padding:24px}}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.calendar-panel{max-width:none}.calendar-grid{gap:6px}.day{aspect-ratio:1/.78}.stamp{max-width:33px;bottom:3px;font-size:10px}.hero{margin-bottom:25px}.storage-note{margin-top:12px}.calendar-panel{padding:20px}}
+@media(max-width:480px){.topbar-inner{min-height:69px;padding:10px 15px;gap:9px}.brand-mark{width:34px;height:34px;border-radius:10px}.brand strong{font-size:16px}.brand small{font-size:8px;letter-spacing:1px}.clock-time{font-size:23px}.clock-date{font-size:10px}.shell{padding:19px 13px 35px}.hero{min-height:166px;padding:22px 19px;border-radius:21px}.hero:before{right:-50px;top:-45px;width:205px;height:205px;opacity:.47}.hero h1{font-size:28px;letter-spacing:-1.3px}.hero p{font-size:13px;max-width:270px}.section-head h2{font-size:20px}.cards{gap:10px}.card-tools{padding:14px 10px 0;gap:4px}.actions{gap:3px}.icon-btn{font-size:10px;padding:5px 6px}.rx-label{font-size:15px}.rx-card{border-radius:15px}.card-content{padding:12px 11px 0}.card-symbol{width:40px;height:40px;font-size:23px;border-radius:10px;margin-bottom:12px}.rx-card h3{font-size:16px;letter-spacing:-.55px}.rx-card p{font-size:11.5px;margin-bottom:16px}.card-footer{padding:0 10px 11px}.open-card{padding:9px 8px;font-size:11px}.calendar-grid{gap:3px}.day{aspect-ratio:1/1.05}.calendar-panel{padding:17px}.stamp{font-size:9px;max-width:31px}}
+@media(max-width:330px){.cards{grid-template-columns:1fr}.brand small{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Full-screen clinic check-in */
+body.entry-open{overflow:hidden}
+.entry-screen{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;width:100%;min-height:100vh;min-height:100dvh;padding:max(25px,env(safe-area-inset-top)) 20px max(25px,env(safe-area-inset-bottom));border:0;outline:none;background:radial-gradient(ellipse at 50% 20%,var(--hero-card),transparent 65%),linear-gradient(140deg,var(--bg1),var(--bg2));color:var(--ink);text-align:center;overflow:auto;transition:opacity .22s ease;isolation:isolate}
+.entry-screen[hidden]{display:none!important}
+.entry-screen.is-leaving{opacity:0;pointer-events:none}
+.entry-paper{display:flex;flex-direction:column;align-items:center;width:min(100%,480px);padding:clamp(24px,5vh,44px) 18px;background:var(--surface);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.entry-paper:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--accent)}
+.entry-brand{display:flex;align-items:center;gap:9px;color:var(--accent);font-weight:750;font-size:15px}
+.entry-brand .brand-mark{width:29px;height:29px;border-radius:8px;box-shadow:none}
+.entry-brand .brand-mark:before{width:14px;height:4px}
+.entry-brand .brand-mark:after{width:4px;height:14px}
+.entry-greeting{font-size:clamp(24px,5.4vw,38px);font-weight:830;letter-spacing:-1.5px;line-height:1.35;margin:28px 0 8px;word-break:keep-all;animation:welcomeIn .48s both ease-out}
+.entry-date{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;animation:welcomeIn .5s .13s both ease-out}
+.entry-stamp-wrap{display:grid;place-items:center;width:100%;padding:24px 0 22px;min-height:210px;position:relative}
+.entry-stamp{width:clamp(153px,45vw,210px);aspect-ratio:1;border:5px solid var(--stamp);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--stamp);box-shadow:inset 0 0 0 5px var(--surface),inset 0 0 0 7px var(--stamp);transform:rotate(-11deg);animation:stampSlam .62s .75s both cubic-bezier(.16,.82,.24,1);position:relative}
+.entry-stamp:before,.entry-stamp:after{content:"";display:block;height:1px;width:62%;background:var(--stamp);opacity:.77}
+.entry-stamp:before{position:absolute;top:22%}.entry-stamp:after{position:absolute;bottom:21%}
+.entry-stamp-top{font-size:10px;letter-spacing:1.3px;font-weight:700;margin-top:-7px;margin-bottom:5px}
+.entry-stamp-text{font-size:clamp(25px,7.2vw,36px);font-weight:950;letter-spacing:-1.8px;line-height:1.15}
+.entry-stamp-date{font-size:12px;letter-spacing:1px;font-weight:750;margin-top:11px;font-variant-numeric:tabular-nums}
+.entry-hint{display:flex;align-items:center;gap:7px;color:var(--accent);font-size:13px;font-weight:700;animation:welcomeIn .45s 1.12s both}
+.entry-hint:after{content:"→";font-size:18px}
+.entry-bottom{color:var(--muted);font-size:12px}
+@keyframes welcomeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes stampSlam{0%{opacity:0;transform:rotate(-19deg) scale(2.1);filter:blur(3px)}54%{opacity:1;transform:rotate(-11deg) scale(.94);filter:blur(0)}72%{transform:rotate(-12deg) scale(1.05)}100%{opacity:1;transform:rotate(-11deg) scale(1);filter:blur(0)}}
+@media(max-height:540px){.entry-screen{gap:6px;justify-content:center}.entry-paper{padding:15px 12px}.entry-greeting{margin-top:12px;font-size:24px}.entry-stamp-wrap{min-height:0;padding:12px 0}.entry-stamp{width:125px}.entry-stamp-text{font-size:22px}.entry-stamp-top{font-size:8px}.entry-stamp-date{font-size:10px;margin-top:7px}.entry-bottom{display:none}}
+@media(prefers-reduced-motion:reduce){.entry-greeting,.entry-date,.entry-stamp,.entry-hint{animation:none!important}}
+</style>
+</head>
+<body data-phase="day" class="entry-open">
+<button id="entryScreen" class="entry-screen" type="button" aria-label="박우혁님, 어서오세요. 출석 확인 후 메인 화면으로 이동">
+  <span class="entry-paper">
+    <span class="entry-brand"><span class="brand-mark" aria-hidden="true"></span>하루진료소</span>
+    <span class="entry-greeting">박우혁님, 어서오세요.</span>
+    <span class="entry-date" id="entryDate"></span>
+    <span class="entry-stamp-wrap">
+      <span class="entry-stamp">
+        <span class="entry-stamp-top">하루진료소</span>
+        <span class="entry-stamp-text" id="entryStampText">출석<br>완료</span>
+        <span class="entry-stamp-date" id="entryStampDate"></span>
+      </span>
+    </span>
+    <span class="entry-hint">화면을 눌러 입장하기</span>
+  </span>
+  <span class="entry-bottom">오늘의 방문 기록</span>
+</button>
+<header class="topbar" id="mainHeader" inert>
+<div class="topbar-inner">
+<div class="brand"><div class="brand-mark" aria-hidden="true"></div><div><strong>하루진료소</strong><small>PERSONAL CARE</small></div></div>
+<div class="clock" aria-label="현재 날짜와 시간"><div id="time" class="clock-time">--:--:--</div><div id="date" class="clock-date">날짜 불러오는 중</div></div>
+</div>
+</header>
+<main class="shell" id="mainScreen" inert>
+<section class="hero"><div><span class="time-tag"><span class="live-dot"></span><span id="phaseLabel">오늘의 진료실</span></span><h1 id="greeting">오늘도, 나를 돌보는 하루.</h1><p>지금 필요한 처방을 선택하고, 나만의 하루를 기록하세요.</p></div></section>
+<div class="layout">
+<section aria-labelledby="rx-title">
+<div class="section-head"><div><h2 id="rx-title">오늘의 처방전</h2><small id="cardCount">나를 위한 관리</small></div><button type="button" class="add-btn" id="addCard"><b aria-hidden="true">+</b> 카드 추가</button></div>
+<div class="cards" id="cards"></div>
+</section>
+<aside aria-labelledby="calendarTitle">
+<div class="calendar-panel">
+<div class="calendar-header"><div><h2 id="calendarTitle">출석 기록</h2><p>방문한 날에 자동으로 도장을 찍어요.</p></div><span class="today-badge" id="todayStatus">확인 중</span></div>
+<div class="cal-nav"><button type="button" class="nav-btn" id="prevMonth" aria-label="이전 달">‹</button><strong id="monthLabel" aria-live="polite"></strong><button type="button" class="nav-btn" id="nextMonth" aria-label="다음 달">›</button></div>
+<div class="calendar-grid" id="calendar" aria-label="출석 달력"></div>
+<div class="cal-summary"><div><div class="cal-summary-text">선택한 달의 출석</div><strong id="monthCount">0<small>일</small></strong></div><button type="button" class="today-link" id="goToday">오늘로 이동</button></div>
+</div>
+<p class="storage-note">출석 및 카드 변경 내역은 이 브라우저에 저장됩니다.</p>
+</aside>
+</div>
+<div id="storageNotice" class="notice" role="status" hidden></div>
+<footer>하루진료소 · 개인 생활 관리 공간</footer>
+</main>
+<dialog id="editor"><form class="modal" id="cardForm"><h2 id="formTitle">처방 카드 수정</h2><label class="field">카드 이름<input id="cardName" type="text" maxlength="40" required placeholder="카드 이름"></label><label class="field">설명<textarea id="cardDescription" maxlength="150" placeholder="간단한 카드 설명"></textarea></label><label class="field">카드 색상<select id="cardStyle"><option value="mint">민트</option><option value="lavender">라벤더</option><option value="orange">오렌지</option><option value="blue">블루</option><option value="rose">로즈</option></select></label><label class="field">아이콘<select id="cardIcon"><option value="✎">기록 · ✎</option><option value="♡">마음 · ♡</option><option value="↗">활동 · ↗</option><option value="♫">음악 · ♫</option><option value="+">건강 · +</option><option value="✦">기타 · ✦</option></select></label><div class="modal-actions"><button type="button" class="secondary-btn" data-close="editor">취소</button><button class="primary-btn" type="submit">저장</button></div></form></dialog>
+<dialog id="confirmDelete"><div class="modal"><h2>카드를 삭제할까요?</h2><p id="deleteText"></p><div class="modal-actions"><button type="button" class="secondary-btn" data-close="confirmDelete">취소</button><button type="button" class="danger-btn" id="confirmDeleteButton">삭제</button></div></div></dialog>
+<dialog id="modulePreview"><div class="modal"><h2 id="moduleTitle"></h2><p id="moduleText"></p><div class="modal-actions"><button type="button" class="primary-btn" data-close="modulePreview">확인</button></div></div></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const STORE={cards:"dailyclinic.cards.v1",attendance:"dailyclinic.attendance.v1"};
+const defaults=[
+ {id:"journal",name:"하루 일지 작성",description:"하루 동안 있었던 일과 생각을 기록합니다.",style:"mint",icon:"✎"},
+ {id:"mind",name:"심리상담가와 대화",description:"마음속에 있는 생각과 고민을 차분히 정리합니다.",style:"lavender",icon:"♡"},
+ {id:"exercise",name:"운동 추천",description:"컨디션에 맞는 가벼운 움직임을 찾아봅니다.",style:"orange",icon:"↗"},
+ {id:"music",name:"음악 듣기",description:"지금의 기분과 상황에 맞는 음악으로 휴식합니다.",style:"blue",icon:"♫"}
+];
+const themes={mint:["#398f7c","#e2f3ec"],lavender:["#8e77ab","#f0eafa"],orange:["#c38454","#fff0df"],blue:["#567fba","#e5eefc"],rose:["#b97483","#faeaf0"]};
+const validIcons=["✎","♡","↗","♫","+","✦"];
+function storageWarning(){const el=$("storageNotice");el.hidden=false;el.textContent="이 브라우저에서 저장 기능을 사용할 수 없어 변경 내용이 새로고침 후 사라질 수 있습니다."}
+function load(key,fallback){try{const s=localStorage.getItem(key);return s===null?fallback:JSON.parse(s)}catch{storageWarning();return fallback}}
+function save(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{storageWarning();return false}}
+function isValidCard(c){return c&&typeof c.id==="string"&&typeof c.name==="string"&&typeof c.description==="string"&&Object.hasOwn(themes,c.style)&&validIcons.includes(c.icon)}
+let cards=load(STORE.cards,defaults);
+if(!Array.isArray(cards)||!cards.every(isValidCard))cards=defaults.slice();
+let attendance=load(STORE.attendance,[]);
+if(!Array.isArray(attendance))attendance=[];
+attendance=new Set(attendance.filter(d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)));
+const pad=n=>String(n).padStart(2,"0");
+const dateKey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+let now=new Date(), currentDay=dateKey(now), viewYear=now.getFullYear(), viewMonth=now.getMonth();
+let editingId=null, deletingId=null;
+function recordVisit(d){const k=dateKey(d);if(!attendance.has(k)){attendance.add(k);save(STORE.attendance,[...attendance].sort())}}
+recordVisit(now);
+function renderCards(){
+ const container=$("cards");container.replaceChildren();
+ $("cardCount").textContent=cards.length+"개의 처방 카드";
+ if(!cards.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="아직 처방 카드가 없습니다. 카드 추가 버튼으로 새 카드를 만들어 보세요.";container.append(empty);return}
+ for(const card of cards){
+  const article=document.createElement("article");article.className="rx-card";article.style.setProperty("--card-color",themes[card.style][0]);article.style.setProperty("--card-tint",themes[card.style][1]);
+  article.innerHTML='<div class="card-tools"><span class="rx-label" aria-hidden="true">Rx</span><div class="actions"><button type="button" class="icon-btn edit">수정</button><button type="button" class="icon-btn delete">삭제</button></div></div><div class="card-content"><span class="card-symbol" aria-hidden="true"></span><h3></h3><p></p></div><div class="card-footer"><button type="button" class="open-card"><span>카드 열기</span><span aria-hidden="true">→</span></button></div>';
+  article.querySelector(".card-symbol").textContent=card.icon;
+  article.querySelector("h3").textContent=card.name;
+  article.querySelector("p").textContent=card.description;
+  article.querySelector(".edit").setAttribute("aria-label",card.name+" 수정");
+  article.querySelector(".delete").setAttribute("aria-label",card.name+" 삭제");
+  article.querySelector(".open-card").setAttribute("aria-label",card.name+" 열기");
+  article.querySelector(".edit").onclick=()=>openEditor(card);
+  article.querySelector(".delete").onclick=()=>{deletingId=card.id;$("deleteText").textContent="‘"+card.name+"’ 카드를 처방전에서 삭제합니다.";$("confirmDelete").showModal()};
+  article.querySelector(".open-card").onclick=()=>{$("moduleTitle").textContent=card.name;$("moduleText").textContent=(card.description?card.description+"\n\n":"")+"이 카드는 메인 화면에 등록되어 있으며, 세부 기능은 아직 연결되지 않았습니다.";$("modulePreview").showModal()};
+  container.append(article);
+ }
+}
+function openEditor(card=null){
+ editingId=card?.id??null;
+ $("formTitle").textContent=card?"처방 카드 수정":"처방 카드 추가";
+ $("cardName").value=card?.name??"";
+ $("cardDescription").value=card?.description??"";
+ $("cardStyle").value=card?.style??"mint";
+ $("cardIcon").value=card?.icon??"✦";
+ $("editor").showModal();
+}
+$("addCard").onclick=()=>openEditor();
+$("cardForm").addEventListener("submit",e=>{
+ e.preventDefault();const name=$("cardName").value.trim();if(!name){$("cardName").focus();return}
+ const data={id:editingId??("custom-"+(globalThis.crypto?.randomUUID?.()??Date.now()+"-"+Math.random().toString(36).slice(2))),name,description:$("cardDescription").value.trim(),style:$("cardStyle").value,icon:$("cardIcon").value};
+ if(editingId)cards=cards.map(c=>c.id===editingId?data:c);else cards=[...cards,data];
+ save(STORE.cards,cards);renderCards();$("editor").close();
+});
+$("confirmDeleteButton").onclick=()=>{cards=cards.filter(c=>c.id!==deletingId);save(STORE.cards,cards);renderCards();$("confirmDelete").close();deletingId=null};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+function renderCalendar(){
+ $("monthLabel").textContent=viewYear+"년 "+(viewMonth+1)+"월";
+ const calendar=$("calendar");calendar.replaceChildren();
+ for(const name of ["일","월","화","수","목","금","토"]){const d=document.createElement("div");d.className="weekday";d.textContent=name;calendar.append(d)}
+ const first=new Date(viewYear,viewMonth,1);
+ const numDays=new Date(viewYear,viewMonth+1,0).getDate();
+ const cellCount=Math.ceil((first.getDay()+numDays)/7)*7;
+ for(let i=0;i<cellCount;i++){
+  const d=new Date(viewYear,viewMonth,i-first.getDay()+1), k=dateKey(d);
+  const day=document.createElement("div");day.className="day";
+  if(d.getMonth()!==viewMonth)day.classList.add("other");
+  if(k===currentDay){day.classList.add("current");day.setAttribute("aria-current","date")}
+  const n=document.createElement("span");n.className="day-number";n.textContent=d.getDate();day.append(n);
+  const attended=attendance.has(k);
+  if(attended){day.classList.add("attended");const stamp=document.createElement("span");stamp.className="stamp";stamp.textContent="출석";stamp.setAttribute("aria-hidden","true");day.append(stamp)}
+  day.setAttribute("aria-label",k+(attended?" 출석":""));day.title=k+(attended?" · 출석 완료":"");calendar.append(day);
+ }
+ const prefix=viewYear+"-"+pad(viewMonth+1)+"-";const count=[...attendance].filter(x=>x.startsWith(prefix)).length;
+ $("monthCount").innerHTML=count+"<small>일</small>";
+ $("todayStatus").textContent=attendance.has(currentDay)?"✓ 오늘 출석 완료":"오늘 미출석";
+}
+function changeMonth(offset){const d=new Date(viewYear,viewMonth+offset,1);viewYear=d.getFullYear();viewMonth=d.getMonth();renderCalendar()}
+$("prevMonth").onclick=()=>changeMonth(-1);$("nextMonth").onclick=()=>changeMonth(1);
+$("goToday").onclick=()=>{const d=new Date();viewYear=d.getFullYear();viewMonth=d.getMonth();renderCalendar()};
+const phases={
+ morning:{label:"아침 · 06:00–11:59",greeting:"새로운 하루의 시작."},
+ day:{label:"낮 · 12:00–17:59",greeting:"오늘도, 나를 돌보는 하루."},
+ evening:{label:"저녁 · 18:00–20:59",greeting:"오늘의 나를 살펴볼 시간."},
+ night:{label:"밤 · 21:00–05:59",greeting:"하루를 차분히 마무리해요."}
+};
+let prevPhase="";
+function tick(){
+ const d=new Date(),key=dateKey(d),h=d.getHours();
+ $("time").textContent=pad(h)+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+ $("date").textContent=d.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+ const phase=h>=6&&h<12?"morning":h>=12&&h<18?"day":h>=18&&h<21?"evening":"night";
+ if(prevPhase!==phase){document.body.dataset.phase=phase;$("phaseLabel").textContent=phases[phase].label;$("greeting").textContent=phases[phase].greeting;prevPhase=phase}
+ if(key!==currentDay){updateEntryDate(d);const wasCurrentMonth=viewYear===now.getFullYear()&&viewMonth===now.getMonth();currentDay=key;if(wasCurrentMonth){viewYear=d.getFullYear();viewMonth=d.getMonth()}recordVisit(d);renderCalendar()}
+ now=d;
+}
+renderCards();renderCalendar();tick();setInterval(tick,500);
+function updateEntryDate(d){
+ $("entryDate").textContent=d.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+ $("entryStampDate").textContent=dateKey(d).replaceAll("-",".");
+}
+updateEntryDate(now);
+$("entryScreen").focus({preventScroll:true});
+$("entryScreen").addEventListener("click",()=>{
+ const screen=$("entryScreen");
+ if(screen.classList.contains("is-leaving"))return;
+ const d=new Date();recordVisit(d);tick();renderCalendar();
+ screen.classList.add("is-leaving");
+ document.body.classList.remove("entry-open");
+ $("mainHeader").inert=false;$("mainScreen").inert=false;
+ screen.blur();
+ setTimeout(()=>{screen.hidden=true;$("addCard").focus({preventScroll:true})},220);
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+window.addEventListener("storage",e=>{if(e.key===STORE.cards){const v=load(STORE.cards,defaults);if(Array.isArray(v)&&v.every(isValidCard)){cards=v;renderCards()}}if(e.key===STORE.attendance){const v=load(STORE.attendance,[]);if(Array.isArray(v))attendance=new Set([...attendance,...v]);renderCalendar()}});
+</script>
+</body>
+</html>
